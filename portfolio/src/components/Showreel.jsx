@@ -6,7 +6,13 @@ const mediaPath = `${import.meta.env.BASE_URL}showreel/portfolio-showreel`;
 
 export default function Showreel() {
   const videoRef = useRef(null);
+  const frameRef = useRef(null);
   const [soundOn, setSoundOn] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const trackRef = useRef(null);
   const reducedMotion = useReducedMotion();
@@ -29,7 +35,7 @@ export default function Showreel() {
     }
 
     function retryPlayback(event) {
-      if (blocked && !event.composedPath().includes(video)) startPlayback();
+      if (blocked && !event.target.closest?.("[data-showreel-play]")) startPlayback();
     }
 
     function clearPlaybackBlock() {
@@ -49,18 +55,50 @@ export default function Showreel() {
     }, { threshold: 0.5 });
 
     observer.observe(video);
+    const frame = frameRef.current;
+    const syncFullscreen = () => setFullscreen(document.fullscreenElement === frame);
+    document.addEventListener("fullscreenchange", syncFullscreen);
     video.addEventListener("playing", clearPlaybackBlock);
     window.addEventListener("click", retryPlayback);
     window.addEventListener("keydown", retryPlayback);
     return () => {
       inView = false;
       observer.disconnect();
+      document.removeEventListener("fullscreenchange", syncFullscreen);
       video.removeEventListener("playing", clearPlaybackBlock);
       window.removeEventListener("click", retryPlayback);
       window.removeEventListener("keydown", retryPlayback);
       video.pause();
     };
   }, []);
+
+  useEffect(() => {
+    if (!expanded) return;
+    function exitOnEscape(event) {
+      if (event.key === "Escape") setExpanded(false);
+    }
+    window.addEventListener("keydown", exitOnEscape);
+    return () => window.removeEventListener("keydown", exitOnEscape);
+  }, [expanded]);
+
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  }
+
+  function toggleFullscreen() {
+    const frame = frameRef.current;
+    if (document.fullscreenElement === frame) {
+      document.exitFullscreen().catch(() => {});
+    } else if (expanded) {
+      setExpanded(false);
+    } else if (frame.requestFullscreen && document.fullscreenEnabled) {
+      frame.requestFullscreen().catch(() => setExpanded(true));
+    } else {
+      setExpanded(true);
+    }
+  }
 
   function toggleSound() {
     const video = videoRef.current;
@@ -81,7 +119,12 @@ export default function Showreel() {
       </div>
       <div className="showreel__track" ref={trackRef}>
         <div className="showreel__stage">
-          <motion.div className="showreel__frame" style={reducedMotion ? undefined : { inset }}>
+          <motion.div
+            ref={frameRef}
+            className={expanded ? "showreel__frame showreel__frame--expanded" : "showreel__frame"}
+            data-lenis-prevent={expanded ? "" : undefined}
+            style={reducedMotion ? undefined : { inset }}
+          >
             <button
               type="button"
               className="showreel__sound label-mono"
@@ -99,19 +142,47 @@ export default function Showreel() {
               id="showreel-video"
               className="showreel__video"
               aria-label="Aryan’s portfolio showreel"
-              controls
               playsInline
               preload="metadata"
               width="1920"
               height="1080"
               poster={`${mediaPath}.webp`}
               src={`${mediaPath}.mp4`}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onEnded={() => setPlaying(false)}
+              onTimeUpdate={({ currentTarget }) => setTime(currentTarget.currentTime)}
+              onDurationChange={({ currentTarget }) => {
+                setDuration(Number.isFinite(currentTarget.duration) ? currentTarget.duration : 0);
+              }}
               onVolumeChange={({ currentTarget }) => {
                 setSoundOn(!currentTarget.muted && currentTarget.volume > 0);
               }}
             >
               <a href={`${mediaPath}.mp4`}>Download the portfolio showreel</a>
             </video>
+            <div className="showreel__controls label-mono">
+              <button type="button" data-showreel-play onClick={togglePlayback}>
+                {playing ? "Pause" : "Play"}
+              </button>
+              <input
+                type="range"
+                aria-label="Showreel playback position"
+                min={0}
+                max={duration}
+                step="any"
+                value={Math.min(time, duration)}
+                disabled={!duration}
+                onChange={(event) => {
+                  const nextTime = event.currentTarget.valueAsNumber;
+                  videoRef.current.currentTime = nextTime;
+                  setTime(nextTime);
+                }}
+              />
+              <button type="button" onClick={toggleFullscreen}>
+                {fullscreen || expanded ? "Exit fullscreen" : "Fullscreen"}
+              </button>
+            </div>
           </motion.div>
         </div>
       </div>
