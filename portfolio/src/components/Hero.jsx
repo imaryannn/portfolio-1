@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import HeroArtwork from "./HeroArtwork";
 import SpringWord from "./SpringWord";
+import { FALLBACK_PROJECTS } from "../data";
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -44,7 +45,7 @@ export default function Hero() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.8, ease }}
         >
-          [ 08 ] SHIPPED PRODUCTS
+          [ {String(FALLBACK_PROJECTS.length).padStart(2, "0")} ] SHIPPED PRODUCTS
         </motion.p>
 
         <motion.p

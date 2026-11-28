@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import Reveal from "./Reveal";
-import { FALLBACK_PROJECTS, KINDS, PARALLEL_CAFE_PROJECT } from "../data";
+import { FALLBACK_PROJECTS, FEATURED_PROJECTS, KINDS } from "../data";
 import { fetchProjects } from "../api";
+
+const normalizeName = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+const normalizeLink = (link) => link.replace(/\/$/, "");
 
 export default function Projects() {
   const [projects, setProjects] = useState(FALLBACK_PROJECTS);
@@ -11,7 +14,9 @@ export default function Projects() {
       .then((data) => {
         if (!data.length) return;
         const mapped = data.map((p) => {
-          const fallback = FALLBACK_PROJECTS.find((f) => f.name.toLowerCase() === p.name.toLowerCase());
+          const fallback = FALLBACK_PROJECTS.find((f) =>
+            normalizeName(f.name) === normalizeName(p.name)
+          );
           return {
             name: p.name,
             category: p.category,
@@ -22,12 +27,13 @@ export default function Projects() {
             ratio: fallback?.ratio || "4 / 3",
           };
         });
-        // Keep this local project visible even before it is added in the admin panel.
-        const hasParallelCafe = mapped.some((project) =>
-          project.link.replace(/\/$/, "") === PARALLEL_CAFE_PROJECT.link.replace(/\/$/, "") ||
-          project.name.toLowerCase().replace(/[^a-z0-9]/g, "") === "parallelcafe"
+        const missingFeatured = FEATURED_PROJECTS.filter((featured) =>
+          !mapped.some((project) =>
+            normalizeLink(project.link) === normalizeLink(featured.link) ||
+            normalizeName(project.name) === normalizeName(featured.name)
+          )
         );
-        setProjects(hasParallelCafe ? mapped : [PARALLEL_CAFE_PROJECT, ...mapped]);
+        setProjects([...missingFeatured, ...mapped]);
       })
       .catch(() => {});
   }, []);

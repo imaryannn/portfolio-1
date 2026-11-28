@@ -1,4 +1,4 @@
-export const PARALLEL_CAFE_PROJECT = {
+const PARALLEL_CAFE_PROJECT = {
   name: "Parallel Cafe",
   category: "Concept Café Landing Page",
   kind: "parallelcafe",
@@ -8,8 +8,21 @@ export const PARALLEL_CAFE_PROJECT = {
   ratio: "16 / 10",
 };
 
-export const FALLBACK_PROJECTS = [
+export const FEATURED_PROJECTS = [
+  {
+    name: "Pulse",
+    category: "Native macOS App",
+    kind: "pulse",
+    desc: "A native macOS menu bar app with synced lyrics, audio-reactive screen lighting, and playback controls for Spotify and Apple Music.",
+    stack: ["Swift", "SwiftUI", "AppKit", "Core Audio", "Metal"],
+    link: "https://feelpulse.vercel.app",
+    ratio: "16 / 10",
+  },
   PARALLEL_CAFE_PROJECT,
+];
+
+export const FALLBACK_PROJECTS = [
+  ...FEATURED_PROJECTS,
   {
     name: "Orian",
     category: "AI Platform",
