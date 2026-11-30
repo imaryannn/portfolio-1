@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion";
 import { initLenis, destroyLenis } from "./lib/scroll";
 import Cursor from "./components/Cursor";
 import Preloader from "./components/Preloader";
+import GenieScroll from "./components/GenieScroll";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import Showreel from "./components/Showreel";
@@ -54,17 +55,19 @@ export default function App() {
         Skip to content
       </a>
       <Nav />
-      <main id="main">
-        <Hero />
-        <Showreel />
-        <Intro />
-        <Projects />
-        <Capabilities />
-        <About />
-        <Certificates />
-        <Contact />
-      </main>
-      <Footer />
+      <GenieScroll>
+        <main id="main">
+          <Hero />
+          <Showreel />
+          <Intro />
+          <Projects />
+          <Capabilities />
+          <About />
+          <Certificates />
+          <Contact />
+        </main>
+        <Footer />
+      </GenieScroll>
     </>
   );
 }

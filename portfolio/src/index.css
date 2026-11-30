@@ -81,6 +81,21 @@ img, svg, video { display: block; max-width: 100%; }
   padding-block: clamp(48px, 6vw, 96px);
 }
 
+/* ─────────────────────────── Genie scroll ─────────────────────────── */
+
+.genie-scroll__outer {
+  position: relative;
+}
+
+.genie-scroll {
+  transform-origin: 50% 50%;
+}
+
+.genie-scroll:has(.showreel__frame--expanded),
+.genie-scroll:has(.showreel__frame:fullscreen) {
+  transform: none !important;
+}
+
 /* ─────────────────────────── Typography ─────────────────────────── */
 
 .display {
