@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 const mediaPath = `${import.meta.env.BASE_URL}showreel/portfolio-showreel`;
+const playlistPath = `${mediaPath}/hls/master.m3u8`;
 
 export default function Showreel() {
   const videoRef = useRef(null);
-  const frameRef = useRef(null);
   const [soundOn, setSoundOn] = useState(true);
   const [playing, setPlaying] = useState(false);
 
@@ -17,12 +17,20 @@ export default function Showreel() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!("IntersectionObserver" in window)) return;
+    if (!("IntersectionObserver" in window)) {
+      video.src = `${mediaPath}.mp4`;
+      return;
+    }
 
     let inView = false;
     let blocked = false;
+    let sourceReady = false;
+    let sourceRequested = false;
+    let disposed = false;
+    let hls;
 
     function startPlayback() {
+      if (!inView || !sourceReady) return;
       blocked = false;
       video.play().catch((error) => {
         if (!inView || error.name !== "NotAllowedError") return;
@@ -31,11 +39,61 @@ export default function Showreel() {
     }
 
     function retryPlayback(event) {
-      if (blocked && !event.target.closest?.("[data-showreel-play]")) startPlayback();
+      if (blocked && !event.target?.closest?.("[data-showreel-play]")) startPlayback();
     }
 
     function clearPlaybackBlock() {
       blocked = false;
+    }
+
+    function setProgressiveFallbackSource() {
+      if (disposed) return;
+      sourceReady = true;
+      video.src = `${mediaPath}.mp4`;
+      video.load();
+      startPlayback();
+    }
+
+    async function loadStream() {
+      try {
+        const { default: Hls } = await import("hls.js/dist/hls.light.mjs");
+        if (disposed) return;
+
+        if (Hls.isSupported()) {
+          hls = new Hls({
+            capLevelToPlayerSize: true,
+            maxBufferLength: 12,
+            maxMaxBufferLength: 18,
+            backBufferLength: 12,
+            abrEwmaDefaultEstimate: 2_500_000,
+          });
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            sourceReady = true;
+            startPlayback();
+          });
+          hls.on(Hls.Events.ERROR, (_, data) => {
+            if (!data.fatal || disposed) return;
+            hls.destroy();
+            hls = null;
+            setProgressiveFallbackSource();
+          });
+          hls.loadSource(playlistPath);
+          hls.attachMedia(video);
+          return;
+        }
+
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = playlistPath;
+          video.load();
+          sourceReady = true;
+          startPlayback();
+          return;
+        }
+
+        setProgressiveFallbackSource();
+      } catch {
+        setProgressiveFallbackSource();
+      }
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -46,7 +104,12 @@ export default function Showreel() {
         blocked = false;
         video.pause();
       } else {
-        startPlayback();
+        if (!sourceRequested) {
+          sourceRequested = true;
+          loadStream();
+        } else {
+          startPlayback();
+        }
       }
     }, { threshold: 0.5 });
 
@@ -56,7 +119,9 @@ export default function Showreel() {
     window.addEventListener("keydown", retryPlayback);
     return () => {
       inView = false;
+      disposed = true;
       observer.disconnect();
+      hls?.destroy();
       video.removeEventListener("playing", clearPlaybackBlock);
       window.removeEventListener("click", retryPlayback);
       window.removeEventListener("keydown", retryPlayback);
@@ -90,7 +155,6 @@ export default function Showreel() {
       <div className="showreel__track" ref={trackRef}>
         <div className="showreel__stage">
           <motion.div
-            ref={frameRef}
             className="showreel__frame"
             style={reducedMotion ? undefined : { width }}
           >
@@ -124,11 +188,10 @@ export default function Showreel() {
               className="showreel__video"
               aria-label="Aryan’s portfolio showreel"
               playsInline
-              preload="metadata"
+              preload="none"
               width="1920"
               height="1080"
               poster={`${mediaPath}.webp`}
-              src={`${mediaPath}.mp4`}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onEnded={() => setPlaying(false)}
