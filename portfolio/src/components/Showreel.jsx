@@ -3,12 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 const mediaPath = `${import.meta.env.BASE_URL}showreel/portfolio-showreel`;
-const playlistPath = `${mediaPath}/hls/master.m3u8`;
 
 export default function Showreel() {
   const videoRef = useRef(null);
+  const retryLoadRef = useRef(null);
   const [soundOn, setSoundOn] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [loadState, setLoadState] = useState("idle");
+  const [loadPercent, setLoadPercent] = useState(0);
 
   const trackRef = useRef(null);
   const reducedMotion = useReducedMotion();
@@ -17,17 +19,16 @@ export default function Showreel() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!("IntersectionObserver" in window)) {
-      video.src = `${mediaPath}.mp4`;
-      return;
-    }
+    if (!video) return undefined;
 
     let inView = false;
     let blocked = false;
     let sourceReady = false;
     let sourceRequested = false;
+    let downloading = false;
     let disposed = false;
-    let hls;
+    let objectUrl = null;
+    const controller = new AbortController();
 
     function startPlayback() {
       if (!inView || !sourceReady) return;
@@ -46,86 +47,134 @@ export default function Showreel() {
       blocked = false;
     }
 
-    function setProgressiveFallbackSource() {
+    function markReady() {
       if (disposed) return;
       sourceReady = true;
-      video.src = `${mediaPath}.mp4`;
-      video.load();
+      downloading = false;
+      setLoadPercent(100);
+      setLoadState("ready");
       startPlayback();
     }
 
-    async function loadStream() {
+    function markMediaError() {
+      if (disposed || !video.src.startsWith("blob:")) return;
+      sourceReady = false;
+      downloading = false;
+      setLoadState("error");
+    }
+
+    async function loadVideo() {
+      if (disposed || downloading || sourceReady) return;
+      downloading = true;
+      setLoadState("loading");
+      setLoadPercent(0);
+
       try {
-        const { default: Hls } = await import("hls.js/dist/hls.light.mjs");
+        const response = await fetch(`${mediaPath}.mp4`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Showreel download failed (${response.status})`);
+
+        const totalBytes = Number(response.headers.get("content-length")) || 0;
+        const chunks = [];
+        let receivedBytes = 0;
+        const reader = response.body?.getReader();
+        let blob;
+
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            receivedBytes += value.byteLength;
+            setLoadPercent(totalBytes
+              ? Math.min(99, Math.floor((receivedBytes / totalBytes) * 100))
+              : null);
+          }
+          blob = new Blob(chunks, { type: "video/mp4" });
+        } else {
+          blob = await response.blob();
+          setLoadPercent(99);
+        }
+
         if (disposed) return;
+        if (!blob.size) throw new Error("The showreel file was empty");
 
-        if (Hls.isSupported()) {
-          hls = new Hls({
-            capLevelToPlayerSize: true,
-            maxBufferLength: 12,
-            maxMaxBufferLength: 18,
-            backBufferLength: 12,
-            abrEwmaDefaultEstimate: 2_500_000,
-          });
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            sourceReady = true;
-            startPlayback();
-          });
-          hls.on(Hls.Events.ERROR, (_, data) => {
-            if (!data.fatal || disposed) return;
-            hls.destroy();
-            hls = null;
-            setProgressiveFallbackSource();
-          });
-          hls.loadSource(playlistPath);
-          hls.attachMedia(video);
-          return;
-        }
-
-        if (video.canPlayType("application/vnd.apple.mpegurl")) {
-          video.src = playlistPath;
-          video.load();
-          sourceReady = true;
-          startPlayback();
-          return;
-        }
-
-        setProgressiveFallbackSource();
-      } catch {
-        setProgressiveFallbackSource();
+        objectUrl = URL.createObjectURL(blob);
+        video.addEventListener("canplay", markReady, { once: true });
+        video.src = objectUrl;
+        video.load();
+      } catch (error) {
+        if (disposed || error.name === "AbortError") return;
+        downloading = false;
+        setLoadState("error");
       }
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      const visible = entry.intersectionRatio >= 0.5;
-      if (visible === inView) return;
-      inView = visible;
-      if (!visible) {
-        blocked = false;
-        video.pause();
-      } else {
-        if (!sourceRequested) {
+    function retryLoad() {
+      if (disposed || downloading) return;
+      sourceReady = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+      }
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      loadVideo();
+    }
+
+    retryLoadRef.current = retryLoad;
+    video.addEventListener("playing", clearPlaybackBlock);
+    video.addEventListener("error", markMediaError);
+    window.addEventListener("click", retryPlayback);
+    window.addEventListener("keydown", retryPlayback);
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        const visible = entry.intersectionRatio >= 0.5;
+        if (visible === inView) return;
+        inView = visible;
+        if (!visible) {
+          blocked = false;
+          video.pause();
+        } else if (!sourceRequested) {
           sourceRequested = true;
-          loadStream();
+          loadVideo();
         } else {
           startPlayback();
         }
-      }
-    }, { threshold: 0.5 });
+      }, { threshold: 0.5 });
 
-    observer.observe(video);
-    video.addEventListener("playing", clearPlaybackBlock);
-    window.addEventListener("click", retryPlayback);
-    window.addEventListener("keydown", retryPlayback);
+      observer.observe(video);
+      return () => {
+        inView = false;
+        disposed = true;
+        controller.abort();
+        observer.disconnect();
+        video.removeEventListener("playing", clearPlaybackBlock);
+        video.removeEventListener("error", markMediaError);
+        window.removeEventListener("click", retryPlayback);
+        window.removeEventListener("keydown", retryPlayback);
+        video.pause();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        retryLoadRef.current = null;
+      };
+    }
+
+    inView = true;
+    sourceRequested = true;
+    loadVideo();
+
     return () => {
       inView = false;
       disposed = true;
-      observer.disconnect();
-      hls?.destroy();
+      controller.abort();
       video.removeEventListener("playing", clearPlaybackBlock);
+      video.removeEventListener("error", markMediaError);
       window.removeEventListener("click", retryPlayback);
       window.removeEventListener("keydown", retryPlayback);
       video.pause();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      retryLoadRef.current = null;
     };
   }, []);
 
@@ -144,6 +193,8 @@ export default function Showreel() {
       video.muted = true;
     }
   }
+
+  const isLoading = loadState === "loading";
 
   return (
     <section id="showreel" className="showreel" aria-labelledby="showreel-title">
@@ -201,6 +252,51 @@ export default function Showreel() {
             >
               <a href={`${mediaPath}.mp4`}>Download the portfolio showreel</a>
             </video>
+            {(isLoading || loadState === "error") && (
+              <div
+                className={`showreel__loader${loadState === "error" ? " showreel__loader--error" : ""}`}
+                role="status"
+                aria-live="polite"
+                aria-busy={isLoading}
+              >
+                <div className="showreel__loader-content">
+                  <div className="showreel__loader-topline">
+                    <span className="showreel__loader-label">
+                      <span className="showreel__loader-light" />
+                      {loadState === "error" ? "DOWNLOAD INTERRUPTED" : "LOADING SHOWREEL"}
+                    </span>
+                    <span className="showreel__loader-spec">1920 × 1080 / 60 FPS</span>
+                  </div>
+                  {loadState === "error" ? (
+                    <div className="showreel__loader-error-content">
+                      <p>COULDN’T LOAD THE REEL</p>
+                      <button type="button" onClick={() => retryLoadRef.current?.()}>
+                        TRY AGAIN <span aria-hidden="true">↗</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="showreel__loader-readout">
+                        <span className="showreel__loader-number">
+                          {loadPercent === null ? "--" : String(loadPercent).padStart(2, "0")}
+                        </span>
+                        <span className="showreel__loader-percent">%</span>
+                      </div>
+                      <div className="showreel__loader-bar" aria-hidden="true">
+                        <span
+                          className={loadPercent === null ? "showreel__loader-bar--indeterminate" : ""}
+                          style={loadPercent === null ? undefined : { width: `${loadPercent}%` }}
+                        />
+                      </div>
+                      <div className="showreel__loader-bottomline">
+                        <span>FULL QUALITY DOWNLOAD</span>
+                        <span>{loadPercent === null ? "RECEIVING FILE" : `${loadPercent}% COMPLETE`}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
             <div className="showreel__controls">
               <button
                 type="button"
