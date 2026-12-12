@@ -206,52 +206,72 @@ export default function Showreel() {
       <div className="showreel__track" ref={trackRef}>
         <div className="showreel__stage">
           <motion.div
-            className="showreel__frame"
+            className="showreel__presentation"
             style={reducedMotion ? undefined : { width }}
           >
-            <button
-              type="button"
-              className="showreel__sound"
-              role="switch"
-              aria-label={soundOn ? "Mute showreel" : "Unmute showreel"}
-              aria-checked={soundOn}
-              aria-controls="showreel-video"
-              onClick={toggleSound}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M11 5 6 9H3v6h3l5 4z" />
-                {soundOn ? (
-                  <>
-                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                    <path d="M18 6a8.5 8.5 0 0 1 0 12" />
-                  </>
-                ) : (
-                  <>
-                    <path d="m16 9 5 6" />
-                    <path d="m21 9-5 6" />
-                  </>
-                )}
-              </svg>
-            </button>
-            <video
-              ref={videoRef}
-              id="showreel-video"
-              className="showreel__video"
-              aria-label="Aryan’s portfolio showreel"
-              playsInline
-              preload="none"
-              width="1920"
-              height="1080"
-              poster={`${mediaPath}.webp`}
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
-              onEnded={() => setPlaying(false)}
-              onVolumeChange={({ currentTarget }) => {
-                setSoundOn(!currentTarget.muted && currentTarget.volume > 0);
-              }}
-            >
-              <a href={`${mediaPath}.mp4`}>Download the portfolio showreel</a>
-            </video>
+            <div className="showreel__frame">
+              <button
+                type="button"
+                className="showreel__sound"
+                role="switch"
+                aria-label={soundOn ? "Mute showreel" : "Unmute showreel"}
+                aria-checked={soundOn}
+                aria-controls="showreel-video"
+                onClick={toggleSound}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4z" />
+                  {soundOn ? (
+                    <>
+                      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                      <path d="M18 6a8.5 8.5 0 0 1 0 12" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="m16 9 5 6" />
+                      <path d="m21 9-5 6" />
+                    </>
+                  )}
+                </svg>
+              </button>
+              <video
+                ref={videoRef}
+                id="showreel-video"
+                className="showreel__video"
+                aria-label="Aryan’s portfolio showreel"
+                playsInline
+                preload="none"
+                width="1920"
+                height="1080"
+                poster={`${mediaPath}.webp`}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onEnded={() => setPlaying(false)}
+                onVolumeChange={({ currentTarget }) => {
+                  setSoundOn(!currentTarget.muted && currentTarget.volume > 0);
+                }}
+              >
+                <a href={`${mediaPath}.mp4`}>Download the portfolio showreel</a>
+              </video>
+              <div className="showreel__controls">
+                <button
+                  type="button"
+                  data-showreel-play
+                  aria-label={playing ? "Pause showreel" : "Play showreel"}
+                  onClick={togglePlayback}
+                >
+                  {playing ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 5h3v14H8zM15 5h3v14h-3z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m8 5 12 7-12 7z" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
             {(isLoading || loadState === "error") && (
               <div
                 className={`showreel__loader${loadState === "error" ? " showreel__loader--error" : ""}`}
@@ -259,62 +279,31 @@ export default function Showreel() {
                 aria-live="polite"
                 aria-busy={isLoading}
               >
-                <div className="showreel__loader-content">
-                  <div className="showreel__loader-topline">
-                    <span className="showreel__loader-label">
-                      <span className="showreel__loader-light" />
-                      {loadState === "error" ? "DOWNLOAD INTERRUPTED" : "LOADING SHOWREEL"}
-                    </span>
-                    <span className="showreel__loader-spec">1920 × 1080 / 60 FPS</span>
-                  </div>
-                  {loadState === "error" ? (
-                    <div className="showreel__loader-error-content">
-                      <p>COULDN’T LOAD THE REEL</p>
-                      <button type="button" onClick={() => retryLoadRef.current?.()}>
-                        TRY AGAIN <span aria-hidden="true">↗</span>
-                      </button>
+                {isLoading ? (
+                  <div className="showreel__loader-content">
+                    <div className="showreel__loader-readout">
+                      <span className="showreel__loader-number">
+                        {loadPercent === null ? "--" : String(loadPercent).padStart(2, "0")}
+                      </span>
+                      <span className="showreel__loader-percent">%</span>
                     </div>
-                  ) : (
-                    <>
-                      <div className="showreel__loader-readout">
-                        <span className="showreel__loader-number">
-                          {loadPercent === null ? "--" : String(loadPercent).padStart(2, "0")}
-                        </span>
-                        <span className="showreel__loader-percent">%</span>
-                      </div>
-                      <div className="showreel__loader-bar" aria-hidden="true">
-                        <span
-                          className={loadPercent === null ? "showreel__loader-bar--indeterminate" : ""}
-                          style={loadPercent === null ? undefined : { width: `${loadPercent}%` }}
-                        />
-                      </div>
-                      <div className="showreel__loader-bottomline">
-                        <span>FULL QUALITY DOWNLOAD</span>
-                        <span>{loadPercent === null ? "RECEIVING FILE" : `${loadPercent}% COMPLETE`}</span>
-                      </div>
-                    </>
-                  )}
-                </div>
+                    <div className="showreel__loader-bar" aria-hidden="true">
+                      <span
+                        className={loadPercent === null ? "showreel__loader-bar--indeterminate" : ""}
+                        style={loadPercent === null ? undefined : { width: `${loadPercent}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="showreel__loader-error-content">
+                    <p>COULDN’T LOAD THE REEL</p>
+                    <button type="button" onClick={() => retryLoadRef.current?.()}>
+                      TRY AGAIN <span aria-hidden="true">↗</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
-            <div className="showreel__controls">
-              <button
-                type="button"
-                data-showreel-play
-                aria-label={playing ? "Pause showreel" : "Play showreel"}
-                onClick={togglePlayback}
-              >
-                {playing ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 5h3v14H8zM15 5h3v14h-3z" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m8 5 12 7-12 7z" />
-                  </svg>
-                )}
-              </button>
-            </div>
           </motion.div>
         </div>
       </div>
