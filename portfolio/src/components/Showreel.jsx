@@ -9,15 +9,11 @@ export default function Showreel() {
   const frameRef = useRef(null);
   const [soundOn, setSoundOn] = useState(true);
   const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [fullscreen, setFullscreen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
 
   const trackRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
-  const inset = useTransform(scrollYProgress, [0, 0.78], ["10%", "0%"]);
+  const width = useTransform(scrollYProgress, [0, 0.78], ["76vw", "88vw"]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -55,16 +51,12 @@ export default function Showreel() {
     }, { threshold: 0.5 });
 
     observer.observe(video);
-    const frame = frameRef.current;
-    const syncFullscreen = () => setFullscreen(document.fullscreenElement === frame);
-    document.addEventListener("fullscreenchange", syncFullscreen);
     video.addEventListener("playing", clearPlaybackBlock);
     window.addEventListener("click", retryPlayback);
     window.addEventListener("keydown", retryPlayback);
     return () => {
       inView = false;
       observer.disconnect();
-      document.removeEventListener("fullscreenchange", syncFullscreen);
       video.removeEventListener("playing", clearPlaybackBlock);
       window.removeEventListener("click", retryPlayback);
       window.removeEventListener("keydown", retryPlayback);
@@ -72,32 +64,10 @@ export default function Showreel() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!expanded) return;
-    function exitOnEscape(event) {
-      if (event.key === "Escape") setExpanded(false);
-    }
-    window.addEventListener("keydown", exitOnEscape);
-    return () => window.removeEventListener("keydown", exitOnEscape);
-  }, [expanded]);
-
   function togglePlayback() {
     const video = videoRef.current;
     if (video.paused) video.play().catch(() => {});
     else video.pause();
-  }
-
-  function toggleFullscreen() {
-    const frame = frameRef.current;
-    if (document.fullscreenElement === frame) {
-      document.exitFullscreen().catch(() => {});
-    } else if (expanded) {
-      setExpanded(false);
-    } else if (frame.requestFullscreen && document.fullscreenEnabled) {
-      frame.requestFullscreen().catch(() => setExpanded(true));
-    } else {
-      setExpanded(true);
-    }
   }
 
   function toggleSound() {
@@ -121,21 +91,32 @@ export default function Showreel() {
         <div className="showreel__stage">
           <motion.div
             ref={frameRef}
-            className={expanded ? "showreel__frame showreel__frame--expanded" : "showreel__frame"}
-            data-lenis-prevent={expanded ? "" : undefined}
-            style={reducedMotion ? undefined : { inset }}
+            className="showreel__frame"
+            style={reducedMotion ? undefined : { width }}
           >
             <button
               type="button"
-              className="showreel__sound label-mono"
+              className="showreel__sound"
               role="switch"
-              aria-label="Showreel sound"
+              aria-label={soundOn ? "Mute showreel" : "Unmute showreel"}
               aria-checked={soundOn}
               aria-controls="showreel-video"
               onClick={toggleSound}
             >
-              Sound
-              <span className="showreel__switch" aria-hidden="true" />
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4z" />
+                {soundOn ? (
+                  <>
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    <path d="M18 6a8.5 8.5 0 0 1 0 12" />
+                  </>
+                ) : (
+                  <>
+                    <path d="m16 9 5 6" />
+                    <path d="m21 9-5 6" />
+                  </>
+                )}
+              </svg>
             </button>
             <video
               ref={videoRef}
@@ -151,36 +132,28 @@ export default function Showreel() {
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onEnded={() => setPlaying(false)}
-              onTimeUpdate={({ currentTarget }) => setTime(currentTarget.currentTime)}
-              onDurationChange={({ currentTarget }) => {
-                setDuration(Number.isFinite(currentTarget.duration) ? currentTarget.duration : 0);
-              }}
               onVolumeChange={({ currentTarget }) => {
                 setSoundOn(!currentTarget.muted && currentTarget.volume > 0);
               }}
             >
               <a href={`${mediaPath}.mp4`}>Download the portfolio showreel</a>
             </video>
-            <div className="showreel__controls label-mono">
-              <button type="button" data-showreel-play onClick={togglePlayback}>
-                {playing ? "Pause" : "Play"}
-              </button>
-              <input
-                type="range"
-                aria-label="Showreel playback position"
-                min={0}
-                max={duration}
-                step="any"
-                value={Math.min(time, duration)}
-                disabled={!duration}
-                onChange={(event) => {
-                  const nextTime = event.currentTarget.valueAsNumber;
-                  videoRef.current.currentTime = nextTime;
-                  setTime(nextTime);
-                }}
-              />
-              <button type="button" onClick={toggleFullscreen}>
-                {fullscreen || expanded ? "Exit fullscreen" : "Fullscreen"}
+            <div className="showreel__controls">
+              <button
+                type="button"
+                data-showreel-play
+                aria-label={playing ? "Pause showreel" : "Play showreel"}
+                onClick={togglePlayback}
+              >
+                {playing ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5h3v14H8zM15 5h3v14h-3z" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m8 5 12 7-12 7z" />
+                  </svg>
+                )}
               </button>
             </div>
           </motion.div>
