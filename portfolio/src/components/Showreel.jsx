@@ -210,40 +210,41 @@ export default function Showreel() {
             style={reducedMotion ? undefined : { width }}
           >
             <div className="showreel__frame">
-              <button
-                type="button"
-                className="showreel__sound"
-                role="switch"
-                aria-label={soundOn ? "Mute showreel" : "Unmute showreel"}
-                aria-checked={soundOn}
-                aria-controls="showreel-video"
-                onClick={toggleSound}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M11 5 6 9H3v6h3l5 4z" />
-                  {soundOn ? (
-                    <>
-                      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                      <path d="M18 6a8.5 8.5 0 0 1 0 12" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="m16 9 5 6" />
-                      <path d="m21 9-5 6" />
-                    </>
-                  )}
-                </svg>
-              </button>
+              {loadState === "ready" && (
+                <button
+                  type="button"
+                  className="showreel__sound"
+                  role="switch"
+                  aria-label={soundOn ? "Mute showreel" : "Unmute showreel"}
+                  aria-checked={soundOn}
+                  aria-controls="showreel-video"
+                  onClick={toggleSound}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4z" />
+                    {soundOn ? (
+                      <>
+                        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                        <path d="M18 6a8.5 8.5 0 0 1 0 12" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="m16 9 5 6" />
+                        <path d="m21 9-5 6" />
+                      </>
+                    )}
+                  </svg>
+                </button>
+              )}
               <video
                 ref={videoRef}
                 id="showreel-video"
-                className="showreel__video"
+                className={`showreel__video${loadState === "ready" ? "" : " showreel__video--pending"}`}
                 aria-label="Aryan’s portfolio showreel"
                 playsInline
                 preload="none"
                 width="1920"
                 height="1080"
-                poster={`${mediaPath}.webp`}
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
                 onEnded={() => setPlaying(false)}
@@ -253,24 +254,26 @@ export default function Showreel() {
               >
                 <a href={`${mediaPath}.mp4`}>Download the portfolio showreel</a>
               </video>
-              <div className="showreel__controls">
-                <button
-                  type="button"
-                  data-showreel-play
-                  aria-label={playing ? "Pause showreel" : "Play showreel"}
-                  onClick={togglePlayback}
-                >
-                  {playing ? (
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M8 5h3v14H8zM15 5h3v14h-3z" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="m8 5 12 7-12 7z" />
-                    </svg>
-                  )}
-                </button>
-              </div>
+              {loadState === "ready" && (
+                <div className="showreel__controls">
+                  <button
+                    type="button"
+                    data-showreel-play
+                    aria-label={playing ? "Pause showreel" : "Play showreel"}
+                    onClick={togglePlayback}
+                  >
+                    {playing ? (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 5h3v14H8zM15 5h3v14h-3z" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m8 5 12 7-12 7z" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
             {(isLoading || loadState === "error") && (
               <div

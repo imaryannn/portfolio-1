@@ -557,6 +557,10 @@ img, svg, video { display: block; max-width: 100%; }
   background: var(--color-cream);
 }
 
+.showreel__video--pending {
+  visibility: hidden;
+}
+
 .showreel__loader {
   position: relative;
   color: var(--color-ink);
