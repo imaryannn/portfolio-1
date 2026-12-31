@@ -58,12 +58,12 @@ export default function App() {
       <GenieScroll>
         <main id="main">
           <Hero />
-          <Showreel />
           <Intro />
           <Projects />
           <Capabilities />
           <About />
           <Certificates />
+          <Showreel />
           <Contact />
         </main>
         <Footer />
