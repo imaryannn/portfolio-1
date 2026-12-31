@@ -942,6 +942,9 @@ img, svg, video { display: block; max-width: 100%; }
   padding-block: clamp(36px, 5vw, 72px);
   border-bottom: 1px solid rgba(17,17,17,.16);
 }
+.open-source__row + .open-source__row {
+  border-top: 0;
+}
 .open-source__status {
   font-family: 'Space Mono', monospace;
   font-size: 11px;

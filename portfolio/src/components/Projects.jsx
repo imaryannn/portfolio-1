@@ -155,6 +155,42 @@ export default function Projects() {
             </div>
           </Reveal>
         </article>
+        <article className="project-row open-source__row">
+          <Reveal delay={0.05}>
+            <div className="project-row__head">
+              <span className="open-source__status">2 PRs merged</span>
+              <p className="label-mono" style={{ color: "rgba(17,17,17,0.55)" }}>
+                Dec 2026 · Avenx.js
+              </p>
+            </div>
+            <h3 className="project-title">Avenx.js</h3>
+            <div className="project-row__meta">
+              <div className="project-row__desc">
+                <p className="body-text" style={{ maxWidth: "58ch" }}>
+                  Added compiler warnings for unknown validation rules, with precise
+                  diagnostics and rule suggestions. Also stabilised the stylesheet-swap
+                  end-to-end test across Chromium, Firefox and WebKit without weakening
+                  assertions or increasing timeouts. Both contributions were merged.
+                </p>
+                <div className="open-source__links">
+                  <a className="project-link" href="https://github.com/Avenx-JS/avenx-js/pull/2490"
+                    target="_blank" rel="noopener noreferrer" data-cursor data-cursor-label="OPEN">
+                    Validation PR <span aria-hidden="true">↗</span>
+                  </a>
+                  <a className="open-source__proof" href="https://github.com/Avenx-JS/avenx-js/pull/2550"
+                    target="_blank" rel="noopener noreferrer" data-cursor data-cursor-label="OPEN">
+                    CSS-swap PR <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+              <div className="project-row__tags">
+                {["JavaScript", "Compiler", "Diagnostics", "Playwright"].map((tag) => (
+                  <span className="project-tag" key={tag}>{tag}</span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </article>
       </div>
 
       <div className="container" style={{ marginTop: "clamp(48px, 6vw, 88px)" }}>
