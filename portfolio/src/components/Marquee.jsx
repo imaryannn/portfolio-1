@@ -1,34 +1,37 @@
-const COPIES = 4;
+import { Fragment, useEffect, useRef } from "react";
+
+const COPIES = 6;
 
 export default function Marquee({ items, className = "", outline = false, style }) {
-  const words = items.join(" ");
-  const render = (key) => (
-    <span key={key} aria-hidden={key > 0}>
-      {items.map((w, i) => (
-        <span
-          key={i}
-          style={{
-            fontFamily: "'Archivo', sans-serif",
-            fontWeight: 800,
-            textTransform: "uppercase",
-            letterSpacing: "-0.02em",
-            fontSize: "clamp(1.4rem, 4vw, 3rem)",
-            lineHeight: 1,
-            color: outline ? "transparent" : "inherit",
-            WebkitTextStroke: outline ? "1px currentColor" : "none",
-          }}
-        >
-          {w}
-          <span style={{ display: "inline-block", marginLeft: "0.35em", color: "inherit" }}>✦</span>
-        </span>
-      ))}
-    </span>
-  );
-
+  const rootRef = useRef(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      root.dataset.visible = String(entry.isIntersecting);
+    }, { rootMargin: "120px 0px" });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className={`marquee ${className}`} style={style} aria-label={words}>
-      <div className="marquee__track">
-        {Array.from({ length: COPIES }, (_, i) => render(i))}
+    <div
+      ref={rootRef}
+      className={`marquee${outline ? " marquee--outline" : ""} ${className}`}
+      style={style}
+      role="group"
+      aria-label={items.join(" · ")}
+    >
+      <div className="marquee__track" style={{ "--ticker-travel": `-${100 / COPIES}%` }} aria-hidden="true">
+        {Array.from({ length: COPIES }, (_, copy) => (
+          <div className="marquee__group" key={copy}>
+            {items.map((word, index) => (
+              <Fragment key={index}>
+                <span className="marquee__word">{word}</span>
+                <span className="marquee__separator">✦</span>
+              </Fragment>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );

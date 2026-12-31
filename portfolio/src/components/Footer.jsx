@@ -17,7 +17,7 @@ export default function Footer() {
       <Marquee
         items={["Open for work", "Let's build", "Open for work", "Let's build"]}
         outline
-        style={{ borderTop: "1px solid rgba(245,237,201,0.2)", borderBottom: "1px solid rgba(245,237,201,0.2)", padding: "18px 0", color: "#F5EDC9" }}
+        style={{ borderTop: "1px solid rgba(245,237,201,0.2)", borderBottom: "1px solid rgba(245,237,201,0.2)", color: "#F5EDC9" }}
       />
 
       <div className="container" style={{ paddingTop: "clamp(72px, 10vw, 140px)", paddingBottom: "clamp(32px, 4vw, 56px)" }}>

@@ -6,7 +6,7 @@ export default function Intro() {
     <>
       <Marquee
         items={["Build", "Create", "Ship", "Repeat"]}
-        style={{ borderTop: "1px solid rgba(17,17,17,0.85)", borderBottom: "1px solid rgba(17,17,17,0.85)", padding: "22px 0", margin: "0 0 clamp(72px, 10vw, 168px)" }}
+        style={{ borderTop: "1px solid rgba(17,17,17,0.85)", borderBottom: "1px solid rgba(17,17,17,0.85)", margin: "0 0 clamp(72px, 10vw, 168px)" }}
       />
 
       <section id="intro" className="section" style={{ paddingTop: 0 }}>
