@@ -10,6 +10,15 @@ const PARALLEL_CAFE_PROJECT = {
 
 export const FEATURED_PROJECTS = [
   {
+    name: "City Hospital Behror",
+    category: "Client Project · Healthcare Website",
+    kind: "cityhospital",
+    desc: "A live website built for a multispecialty hospital in Behror, with a responsive public site and a Supabase-powered admin panel for hospital staff to manage doctors, services, updates and gallery content without editing code.",
+    stack: ["React", "TypeScript", "Tailwind CSS", "Supabase"],
+    link: "https://cityhospitalbehror.in/",
+    ratio: "16 / 10",
+  },
+  {
     name: "Letterform Studio",
     category: "Creative Typography Tool",
     kind: "letterform",
