@@ -35,10 +35,12 @@ export default function Cursor() {
     const onMove = (e) => {
       x = e.clientX;
       y = e.clientY;
+      schedule();
     };
 
     const onOver = (e) => {
       const t = e.target.closest("a, button, [data-cursor]");
+      if (t && e.relatedTarget?.closest?.("a, button, [data-cursor]") === t) return;
       labelEl = null;
       interactive = false;
       if (t) {
@@ -51,17 +53,20 @@ export default function Cursor() {
         }
         document.body.style.cursor = "none";
       }
+      schedule();
     };
 
     const onOut = (e) => {
-      if (e.target.closest("a, button, [data-cursor]")) {
-        document.body.style.cursor = "";
-      }
+      const t = e.target.closest("a, button, [data-cursor]");
+      if (t && e.relatedTarget?.closest?.("a, button, [data-cursor]") === t) return;
+      if (t) document.body.style.cursor = "";
       labelEl = null;
       interactive = false;
+      schedule();
     };
 
     const loop = () => {
+      raf = null;
       viewX += (x - viewX) * 0.16;
       viewY += (y - viewY) * 0.16;
 
@@ -73,18 +78,26 @@ export default function Cursor() {
 
       const dotScaleTarget = labelEl ? 0 : interactive ? 3.2 : 1;
       dotScale += (dotScaleTarget - dotScale) * 0.18;
-      dotOpacity += (labelEl ? 0 : 1 - dotOpacity) * 0.18;
+      const dotOpacityTarget = labelEl ? 0 : 1;
+      dotOpacity += (dotOpacityTarget - dotOpacity) * 0.18;
       dot.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${dotScale})`;
       dot.style.opacity = dotOpacity;
 
-      raf = requestAnimationFrame(loop);
+      const unsettled = Math.abs(x - viewX) + Math.abs(y - viewY) > 0.15 ||
+        Math.abs(viewTarget - viewScale) + Math.abs(viewTarget - viewOpacity) +
+        Math.abs(dotScaleTarget - dotScale) + Math.abs(dotOpacityTarget - dotOpacity) > 0.002;
+      if (unsettled) schedule();
     };
+
+    function schedule() {
+      if (raf === null) raf = requestAnimationFrame(loop);
+    }
 
     document.body.style.cursor = "none";
     window.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("mouseover", onOver, { passive: true });
     document.addEventListener("mouseout", onOut, { passive: true });
-    raf = requestAnimationFrame(loop);
+    schedule();
 
     return () => {
       window.removeEventListener("mousemove", onMove);

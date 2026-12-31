@@ -21,17 +21,21 @@ export default function SpringWord({ text = "BUILDING." }) {
       const r = wrap.getBoundingClientRect();
       target.x = e.clientX - (r.left + r.width / 2);
       target.y = e.clientY - (r.top + r.height / 2);
+      schedule();
     };
 
     const onLeave = () => {
       target.x = 0;
       target.y = 0;
+      schedule();
     };
 
     wrap.addEventListener("mousemove", onMove);
     wrap.addEventListener("mouseleave", onLeave);
 
     const loop = () => {
+      raf = 0;
+      let moving = false;
       els.forEach((el, i) => {
         const s = springs[i];
         const isDot = el.textContent === ".";
@@ -46,12 +50,17 @@ export default function SpringWord({ text = "BUILDING." }) {
         s.r += (tr - s.r) * DAMP;
         s.s += (ts - s.s) * DAMP;
 
+        const settling = Math.abs(s.x - tx) + Math.abs(s.y - ty) + Math.abs(s.r - tr) + 20 * Math.abs(s.s - ts) > 0.01;
+        if (!settling) { s.x = tx; s.y = ty; s.r = tr; s.s = ts; }
+        moving ||= settling;
         el.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) rotate(${s.r.toFixed(2)}deg) scale(${s.s.toFixed(3)})`;
       });
-      raf = requestAnimationFrame(loop);
+      if (moving) schedule();
     };
 
-    raf = requestAnimationFrame(loop);
+    function schedule() {
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
 
     return () => {
       cancelAnimationFrame(raf);

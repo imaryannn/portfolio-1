@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   AnimatePresence,
@@ -24,11 +24,17 @@ export default function Nav() {
   const { scrollY } = useScroll();
   const reduced = useReducedMotion();
 
+  const directionAnchor = useRef(0);
   useMotionValueEvent(scrollY, "change", (latest) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    if (open) return;
-    if (latest > prev && latest > 120) setHidden(true);
-    else if (latest < prev) setHidden(false);
+    if (open || latest <= 120) {
+      directionAnchor.current = latest;
+      if (!open) setHidden(false);
+      return;
+    }
+    const delta = latest - directionAnchor.current;
+    if (Math.abs(delta) < 24) return;
+    setHidden(delta > 0);
+    directionAnchor.current = latest;
   });
 
   useEffect(() => {
