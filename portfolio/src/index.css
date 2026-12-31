@@ -416,7 +416,7 @@ img, svg, video { display: block; max-width: 100%; }
   text-transform: uppercase;
   letter-spacing: -0.03em;
   line-height: 0.9;
-  font-size: clamp(2.4rem, 7.5vw, 6.5rem);
+  font-size: clamp(1.9rem, min(7.5vw, 6.3dvh), 6.5rem);
   color: rgba(245, 237, 201, 0.92);
   transition: color 0.3s ease, transform 0.3s ease, padding-left 0.3s ease;
 }

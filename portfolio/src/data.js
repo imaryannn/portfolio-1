@@ -8,7 +8,7 @@ const PARALLEL_CAFE_PROJECT = {
   ratio: "16 / 10",
 };
 
-export const FEATURED_PROJECTS = [
+export const CLIENT_PROJECTS = [
   {
     name: "City Hospital Behror",
     category: "Client Project · Healthcare Website",
@@ -18,6 +18,9 @@ export const FEATURED_PROJECTS = [
     link: "https://cityhospitalbehror.in/",
     ratio: "16 / 10",
   },
+];
+
+export const FEATURED_PROJECTS = [
   {
     name: "Letterform Studio",
     category: "Creative Typography Tool",

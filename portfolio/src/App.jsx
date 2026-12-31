@@ -10,6 +10,7 @@ import Hero from "./components/Hero";
 import Showreel from "./components/Showreel";
 import Intro from "./components/Intro";
 import Projects from "./components/Projects";
+import ClientProjects from "./components/ClientProjects";
 import Capabilities from "./components/Capabilities";
 import About from "./components/About";
 import Certificates from "./components/Certificates";
@@ -59,6 +60,7 @@ export default function App() {
         <main id="main">
           <Hero />
           <Intro />
+          <ClientProjects />
           <Projects />
           <Capabilities />
           <About />

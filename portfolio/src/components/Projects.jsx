@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Reveal from "./Reveal";
-import { FALLBACK_PROJECTS, FEATURED_PROJECTS, KINDS } from "../data";
+import { FALLBACK_PROJECTS, FEATURED_PROJECTS, CLIENT_PROJECTS, KINDS } from "../data";
 import { fetchProjects } from "../api";
 
 const normalizeName = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -13,7 +13,12 @@ export default function Projects() {
     fetchProjects()
       .then((data) => {
         if (!data.length) return;
-        const mapped = data.map((p) => {
+        const mapped = data.filter((p) =>
+          !CLIENT_PROJECTS.some((client) =>
+            normalizeName(client.name) === normalizeName(p.name || "") ||
+            normalizeLink(client.link) === normalizeLink(p.link || "")
+          )
+        ).map((p) => {
           const fallback = FALLBACK_PROJECTS.find((f) =>
             normalizeName(f.name) === normalizeName(p.name)
           );
