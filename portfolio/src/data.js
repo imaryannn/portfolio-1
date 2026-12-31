@@ -10,6 +10,15 @@ const PARALLEL_CAFE_PROJECT = {
 
 export const FEATURED_PROJECTS = [
   {
+    name: "Letterform Studio",
+    category: "Creative Typography Tool",
+    kind: "letterform",
+    desc: "An interactive browser studio that turns text into living artwork with botanical growth, animated butterflies, expressive materials, custom typography and poster exports.",
+    stack: ["JavaScript", "Canvas 2D", "WebGL", "WebCodecs"],
+    link: "https://letterformmm.vercel.app/",
+    ratio: "16 / 10",
+  },
+  {
     name: "Pulse",
     category: "Native macOS App",
     kind: "pulse",

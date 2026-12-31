@@ -70,7 +70,7 @@ export default function Projects() {
           <article className="project-row" key={p.name}>
             <Reveal delay={0.05}>
               <div className="project-row__head">
-                <span className="project-row__index">( 0{i + 1} )</span>
+                <span className="project-row__index">( {String(i + 1).padStart(2, "0")} )</span>
                 <p className="label-mono" style={{ color: "rgba(17,17,17,0.55)" }}>
                   {p.category}
                 </p>
@@ -107,6 +107,54 @@ export default function Projects() {
             </Reveal>
           </article>
         ))}
+      </div>
+
+      <div className="container open-source" id="open-source" aria-labelledby="open-source-title">
+        <Reveal>
+          <div className="open-source__heading">
+            <div>
+              <p className="label-mono" style={{ marginBottom: 16 }}>Alongside selected work</p>
+              <h2 id="open-source-title" className="display">Open source</h2>
+            </div>
+            <p className="label-mono">Contributions upstream</p>
+          </div>
+        </Reveal>
+        <article className="project-row open-source__row">
+          <Reveal delay={0.05}>
+            <div className="project-row__head">
+              <span className="open-source__status">Merged upstream</span>
+              <p className="label-mono" style={{ color: "rgba(17,17,17,0.55)" }}>
+                Dec 2026 · Sentry JavaScript SDK
+              </p>
+            </div>
+            <h3 className="project-title">Sentry</h3>
+            <div className="project-row__meta">
+              <div className="project-row__desc">
+                <p className="body-text" style={{ maxWidth: "58ch" }}>
+                  Contributed Nitro scheduled-task monitoring to Sentry's JavaScript SDK,
+                  adding opt-in Crons check-ins and Nuxt task error capture. My original
+                  pull request was adopted by maintainers and merged upstream, with
+                  co-author credit preserved.
+                </p>
+                <div className="open-source__links">
+                  <a className="project-link" href="https://github.com/getsentry/sentry-javascript/pull/28030"
+                    target="_blank" rel="noopener noreferrer" data-cursor data-cursor-label="OPEN">
+                    Merged PR <span aria-hidden="true">↗</span>
+                  </a>
+                  <a className="open-source__proof" href="https://github.com/getsentry/sentry-javascript/commit/fe0739a84adbfd147bcf73f568e06e41e600b189"
+                    target="_blank" rel="noopener noreferrer" data-cursor data-cursor-label="OPEN">
+                    Co-authored commit <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+              <div className="project-row__tags">
+                {["TypeScript", "Nitro", "Nuxt", "Sentry Crons"].map((tag) => (
+                  <span className="project-tag" key={tag}>{tag}</span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </article>
       </div>
 
       <div className="container" style={{ marginTop: "clamp(48px, 6vw, 88px)" }}>
