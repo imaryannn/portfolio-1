@@ -29,24 +29,37 @@ export default function Preloader({ onDone }) {
   const skip = reduced;
 
   useEffect(() => {
-    if (skip) {
-      onDone();
-      return;
-    }
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (skip) onDone();
   }, [skip, onDone]);
 
   useEffect(() => {
     if (exit || gone || skip) return;
     const last = index >= HELLOS.length - 1;
+    let active = true;
+    let fontTimeout;
     const t = setTimeout(() => {
-      if (last) setExit(true);
-      else setIndex((i) => i + 1);
+      if (!last) {
+        setIndex((i) => i + 1);
+        return;
+      }
+      // The hero should not swap to a late-loading font during the reveal.
+      if (document.fonts && document.fonts.status === "loading") {
+        Promise.race([
+          document.fonts.ready,
+          new Promise((resolve) => { fontTimeout = setTimeout(resolve, 1000); }),
+        ]).then(() => {
+          clearTimeout(fontTimeout);
+          if (active) setExit(true);
+        });
+      } else {
+        setExit(true);
+      }
     }, last ? FINAL : HOLD);
-    return () => clearTimeout(t);
+    return () => {
+      active = false;
+      clearTimeout(t);
+      clearTimeout(fontTimeout);
+    };
   }, [index, exit, gone, skip]);
 
   if (gone || skip) return null;
@@ -75,7 +88,7 @@ export default function Preloader({ onDone }) {
             initial={{ y: "100%", opacity: 0 }}
             animate={{ y: "0%", opacity: 1 }}
             exit={{ y: "-100%", opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.65, 0, 0.35, 1] }}
+            transition={{ duration: 0.32, ease: [0.65, 0, 0.35, 1] }}
           >
             {word}
           </motion.span>
@@ -85,7 +98,8 @@ export default function Preloader({ onDone }) {
       <div className="preloader__bar">
         <motion.span
           className="preloader__bar-inner"
-          animate={{ width: exit ? "100%" : `${((index + 1) / HELLOS.length) * 100}%` }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: exit ? 1 : (index + 1) / HELLOS.length }}
           transition={{ duration: 0.3, ease: "easeOut" }}
         />
       </div>

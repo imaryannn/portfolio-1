@@ -19,10 +19,10 @@ function RevealWord({ children, className = "", delay = 0 }) {
   );
 }
 
-export default function Hero() {
+export default function Hero({ ready = true }) {
   return (
     <section id="home" className="hero">
-      <HeroArtwork />
+      <HeroArtwork ready={ready} />
 
       <div className="container hero-content">
         <h1 className="hero__title" aria-label="Hi, I’m Aryan">

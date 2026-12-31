@@ -47,7 +47,7 @@ function drawArtwork(ctx, rosette, seconds) {
   }
 }
 
-export default function HeroArtwork() {
+export default function HeroArtwork({ ready = true }) {
   const canvasRef = useRef(null);
   const reducedMotion = useReducedMotion();
 
@@ -63,7 +63,7 @@ export default function HeroArtwork() {
     const rosette = createRosette();
     let elapsed = 0;
     drawArtwork(ctx, rosette, elapsed);
-    if (reducedMotion || !("IntersectionObserver" in window)) return;
+    if (!ready || reducedMotion || !("IntersectionObserver" in window)) return;
 
     let previous;
     let frame;
@@ -86,7 +86,7 @@ export default function HeroArtwork() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [reducedMotion]);
+  }, [ready, reducedMotion]);
 
   return <canvas ref={canvasRef} className="hero-artwork" aria-hidden="true" />;
 }

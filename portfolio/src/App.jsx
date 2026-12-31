@@ -1,5 +1,5 @@
 import "./index.css";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { initLenis, destroyLenis } from "./lib/scroll";
 import Cursor from "./components/Cursor";
@@ -21,6 +21,12 @@ export default function App() {
   const reduced = useReducedMotion();
   const [loaded, setLoaded] = useState(false);
 
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("is-booting", !loaded && !reduced);
+    return () => root.classList.remove("is-booting");
+  }, [loaded, reduced]);
+
   useEffect(() => {
     if (!loaded) return;
     initLenis({ reducedMotion: reduced ?? false });
@@ -31,7 +37,7 @@ export default function App() {
 
   return (
     <>
-      <Cursor />
+      {loaded && <Cursor />}
       <Preloader onDone={handlePreloadDone} />
       <a
         href="#main"
@@ -58,7 +64,7 @@ export default function App() {
       <Nav />
       <GenieScroll>
         <main id="main">
-          <Hero />
+          <Hero ready={loaded} />
           <Intro />
           <ClientProjects />
           <Projects />

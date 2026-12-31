@@ -20,6 +20,9 @@ html {
   scroll-behavior: auto;
 }
 
+html.is-booting { overflow: hidden; }
+html.is-booting .marquee__track { animation-play-state: paused; }
+
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
@@ -1192,7 +1195,8 @@ img, svg, video { display: block; max-width: 100%; }
 .preloader__bar-inner {
   display: block;
   height: 100%;
-  width: 0;
+  width: 100%;
+  transform-origin: left center;
   background: #111111;
 }
 
